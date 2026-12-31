@@ -1,6 +1,5 @@
 import { mancheSkyjo, mainSimple } from '../regles.js';
-import { tete, bas, N, classes, rang, victoires, signe } from '../commun.js';
-import { couleur } from '../donnees.js';
+import { tete, bas, av, vt, N, classes, rang, victoires, signe } from '../commun.js';
 const teinte = n => n < 0 ? 'neg' : n === 0 ? 'zero' : n < 5 ? 'bas' : n < 9 ? 'moyen' : 'haut';
 export default {
   id: 'skyjo', titre: 'Skyjo', sous: 'Le plus bas gagne, fin à 100', haut: false, but: () => 100, calc: mancheSkyjo, valeur: mainSimple, negatif: true,
@@ -8,9 +7,10 @@ export default {
   manque: (g, ids) => { const n = ids.filter(i => !g.cur.h[i]).length; return n && g.edit === null ? `Il manque ${n} joueur${n > 1 ? 's' : ''}` : g.cur.ferme ? '' : 'Qui a fermé la manche ?'; },
   vue(c) {
     const p = mancheSkyjo(c.g.cur), joue = c.g.rounds.length;
-    return tete(c, 'fin à 100') + `<section class="tapis">${classes(c).map(i => {
-      const h = c.g.cur.h[i], d = h && c.g.cur.ferme === i && p[i] !== mainSimple(h);
-      return `<button class="carte" data-a="main" data-i="${i}" style="--c:${couleur(i)}" ${c.gagnant ? 'disabled' : ''}><b>${joue ? rang(c.t, i, false) + '. ' : ''}${N(i)}</b><span class="num t">${signe(c.t[i])}</span>${c.gagnant ? '' : `<span class="r ${h ? 'on' : ''} ${d ? 'double' : ''}">${h ? (p[i] < 0 ? '' : '+') + signe(p[i]) + (d ? ' (doublé)' : '') : 'Entrer les cartes'}</span>`}<small>${victoires(c, i)}</small><i><u style="width:${Math.max(0, Math.min(100, c.t[i]))}%"></u></i></button>`;
+    return tete(c, 'fin à 100') + `<section class="tapis">${classes(c).map((i, n) => {
+      const v = victoires(c, i), h = c.g.cur.h[i], d = h && c.g.cur.ferme === i && p[i] !== mainSimple(h);
+      const un = joue && !n;
+      return `<button class="carte ${un ? 'un' : ''} ${!n && c.ids.length % 2 ? 'large' : ''}" data-a="main" data-i="${i}" style="${vt(i)}" ${c.gagnant ? 'disabled' : ''}>${av(i)}<span class="qui"><b class="nom">${N(i)}</b><small>${joue ? un ? 'En tête' : rang(c.t, i, false) + 'e' : 'Prêt'}${v ? ', ' + v : ''}</small></span><span class="num t">${signe(c.t[i])}</span>${c.gagnant ? '' : `<span class="r ${h ? 'on' : ''} ${d ? 'double' : ''}">${h ? (p[i] < 0 ? '' : '+') + signe(p[i]) + (d ? ' (doublé)' : '') : 'Entrer les cartes'}</span>`}<i><u style="width:${Math.max(0, Math.min(100, c.t[i]))}%"></u></i></button>`;
     }).join('')}</section>` + (c.gagnant ? '' : `<section class="fermeur"><h2>Qui a fermé la manche ?</h2><div class="rang">${c.ids.map(i => `<button class="b" data-a="ferme" data-i="${i}" aria-pressed="${c.g.cur.ferme === i}">${N(i)}</button>`).join('')}</div><p>Ses points doublent si un autre a autant ou moins que lui.</p></section>`) + bas(c);
   },
   regles: `<h3>But du jeu</h3><p>Avoir le moins de points quand quelqu'un atteint 100.</p>
