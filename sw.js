@@ -1,5 +1,5 @@
 // Hors-ligne : réseau d'abord (pour avoir les mises à jour), sinon la copie gardée. Ajouter ici les fichiers d'un nouveau jeu.
-const C = 'pointage-6', F = ['./', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/flip7.css', 'css/skyjo.css', 'css/paquets.css', 'css/libre.css', 'js/app.js', 'js/commun.js', 'js/donnees.js', 'js/regles.js', 'js/jeux/flip7.js', 'js/jeux/skyjo.js', 'js/jeux/paquets.js', 'js/jeux/libre.js', 'polices/onest.woff2', 'icones/180.png', 'icones/192.png', 'icones/512.png'];
+const C = 'pointage-7', F = ['./', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/flip7.css', 'css/skyjo.css', 'css/paquets.css', 'css/libre.css', 'js/app.js', 'js/commun.js', 'js/donnees.js', 'js/regles.js', 'js/jeux/flip7.js', 'js/jeux/skyjo.js', 'js/jeux/paquets.js', 'js/jeux/libre.js', 'polices/onest.woff2', 'icones/couronne-180.png', 'icones/couronne-192.png', 'icones/couronne-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('pointage-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

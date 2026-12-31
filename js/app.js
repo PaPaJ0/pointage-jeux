@@ -1,4 +1,4 @@
-import { S, garder, vide, jeu, actifs, ajouter, retirer, nom, couleur } from './donnees.js';
+import { S, garder, vide, jeu, actifs, sauvegarde, restaurer, ajouter, retirer, nom, couleur } from './donnees.js';
 import { $, esc, N, signe, av, rond } from './commun.js';
 import { totaux, fin } from './regles.js';
 import flip7 from './jeux/flip7.js';
@@ -7,7 +7,7 @@ import paquets from './jeux/paquets.js';
 import libre from './jeux/libre.js';
 // Pour ajouter un jeu : un fichier dans js/jeux, un style dans css, puis une ligne ici
 const JEUX = [flip7, skyjo, paquets, libre];
-const app = $('app'), dm = $('main'), dj = $('dj'), dr = $('dr');
+const app = $('app'), dm = $('main'), dj = $('dj'), dr = $('dr'), ds = $('ds');
 let J = null, sur = false, qui = null, d = null;
 
 function contexte(j) {
@@ -21,7 +21,7 @@ function accueil() {
   return `<div class="salut"><h1>On joue à quoi ?</h1></div><button class="equipe" data-a="joueurs">${S.joueurs.slice(0, 6).map(j => av(j.id)).join('')}<b>${S.joueurs.length ? 'Joueurs' : 'Entrer les joueurs'}</b></button><nav>${JEUX.map(j => {
     const c = contexte(j), n = c.g.rounds.length;
     return `<a class="tuile ${j.id}" href="#${j.id}"><span class="dessin" aria-hidden="true">${{ flip7: '<i>5</i><i>9</i><i>13</i>', skyjo: '<i>−2</i><i>0</i><i>12</i>', paquets: '<i>A</i><i>10</i><i>K</i>', libre: '<i>+</i><i>=</i><i>?</i>' }[j.id] || ''}</span><span><b>${c.titre}</b><small>${c.gagnant ? N(c.gagnant) + ' a gagné' : n ? `En cours, manche ${n + 1}` : j.sous}</small></span></a>`;
-  }).join('')}</nav>${autonome ? '' : `<p class="astuce">Pour l'avoir comme une app : menu Partager (iPhone) ou ⋮ (Android), puis « Ajouter à l'écran d'accueil ».</p>`}`;
+  }).join('')}</nav>${autonome ? '' : `<p class="astuce">Pour l'avoir comme une app : menu Partager (iPhone) ou ⋮ (Android), puis « Ajouter à l'écran d'accueil ».</p>`}<div class="rang copie">${S.joueurs.length ? '<button class="b" data-a="copier">Sauvegarder</button>' : ''}<button class="b" data-a="ouvrirsauvegarde">Restaurer</button></div>`;
 }
 function rendre() {
   if (J) {
@@ -39,7 +39,7 @@ function fete() {
   e.innerHTML = Array.from({ length: 70 }, (_, k) => `<i style="--x:${Math.random() * 100}%;--dx:${Math.random() * 120 - 60}px;--d:${1.6 + Math.random() * 1.6}s;--r:${Math.random() * .6}s;--c:${['#ffd60a', '#5cc8ff', '#ff7a66', '#c3a6ff', '#7be08a'][k % 5]}"></i>`).join('');
   document.body.append(e); setTimeout(() => e.remove(), 4200);
 }
-function aller() { J = JEUX.find(j => '#' + j.id === location.hash) || null; sur = false; for (const x of [dm, dj, dr]) if (x.open) x.close(); glisser(() => { rendre(); scrollTo(0, 0); }); veiller(); }
+function aller() { J = JEUX.find(j => '#' + j.id === location.hash) || null; sur = false; for (const x of [dm, dj, dr, ds]) if (x.open) x.close(); glisser(() => { rendre(); scrollTo(0, 0); }); veiller(); }
 // l'écran du téléphone reste allumé pendant une partie, si l'appareil le permet
 let veille = null;
 async function veiller() { try { if (J && !veille) { veille = await navigator.wakeLock.request('screen'); veille.onrelease = () => veille = null; } else if (!J && veille) await veille.release(); } catch (e) {} }
@@ -73,6 +73,8 @@ function listeJoueurs() {
   $('jl').innerHTML = S.joueurs.map((j, i) => `<div class="pr" data-i="${j.id}"><input id="n${j.id}" maxlength="16" autocomplete="off" aria-label="Nom du joueur ${i + 1}" placeholder="Joueur ${i + 1}" value="${esc(j.n)}"><button data-p="-1" aria-label="Monter" ${i ? '' : 'disabled'}>↑</button><button data-p="1" aria-label="Descendre" ${i < L - 1 ? '' : 'disabled'}>↓</button>${g ? `<button class="x" data-p="off" aria-pressed="${!g.off[j.id]}">${g.off[j.id] ? 'Absent' : 'Joue'}</button>` : '<button class="x" data-p="x">Retirer</button>'}</div>`).join('');
 }
 const ajout = () => { const i = ajouter(J?.id); listeJoueurs(); rendre(); $('n' + i).focus(); };
+$('sx').onclick = () => ds.close();
+$('sok').onclick = () => { if (restaurer($('st').value)) { ds.close(); rendre(); } else $('sm').textContent = "Ce texte n'est pas une sauvegarde complète. Recopie-la au complet."; };
 $('rok').onclick = () => dr.close(); $('ja').onclick = ajout; $('jok').onclick = () => dj.close();
 $('jl').oninput = e => { S.joueurs.find(j => j.id === e.target.closest('.pr').dataset.i).n = e.target.value; rendre(); };
 $('jl').onclick = e => {
@@ -89,6 +91,11 @@ const finCorrection = g => { g.cur = g.stash || vide(); g.stash = null; g.edit =
 const A = {
   accueil() { location.hash = ''; },
   joueurs() { listeJoueurs(); dj.showModal(); if (!S.joueurs.length) ajout(); },
+  async copier(g, b) {
+    try { await navigator.clipboard.writeText(sauvegarde()); b.textContent = 'Copiée !'; }
+    catch (e) { A.ouvrirsauvegarde(); $('st').value = sauvegarde(); $('sm').textContent = 'Copie ce texte et garde-le dans tes notes.'; $('st').select(); }
+  },
+  ouvrirsauvegarde() { $('st').value = ''; $('sm').textContent = 'Colle ici ta sauvegarde. Elle remplace les joueurs et les parties de cet appareil.'; ds.showModal(); },
   regles() { $('rt').textContent = 'Règles : ' + J.titre; $('rc').innerHTML = J.regles; dr.showModal(); dr.scrollTop = 0; $('rok').focus({ preventScroll: true }); },
   main: (g, b) => ouvrir(b.dataset.i),
   ferme(g, b) { g.cur.ferme = g.cur.ferme === b.dataset.i ? null : b.dataset.i; rendre(); },
