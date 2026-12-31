@@ -10,7 +10,7 @@ export const classes = c => [...c.ids].sort((a, b) => c.haut ? c.t[b] - c.t[a] :
 export const victoires = (c, i) => c.g.wins[i] ? `${c.g.wins[i]} victoire${s(c.g.wins[i])}` : '';
 export const tete = (c, but) => `<header><button class="b retour" data-a="accueil" aria-label="Retour aux jeux">‹</button><div><h1>${c.titre}</h1><span>${
   c.g.edit !== null ? 'Correction, manche ' + (c.g.edit + 1) : c.gagnant ? 'Partie terminée' : c.egalite ? 'Égalité, on rejoue !' : `Manche ${c.g.rounds.length + 1}${but ? ', ' + but : ''}`
-}</span></div><button class="b" data-a="joueurs">Joueurs</button></header>` + (c.gagnant ? `<section class="gagne"><h2>${N(c.gagnant)} gagne !</h2><p>${signe(c.t[c.gagnant])} points en ${c.g.rounds.length} manche${s(c.g.rounds.length)}</p><button class="gros" data-a="nouvelle">Nouvelle partie</button></section>` : '');
+}</span></div><button class="b aide" data-a="regles" aria-label="Règles du jeu">?</button><button class="b" data-a="joueurs">Joueurs</button></header>` + (c.gagnant ? `<section class="gagne"><h2>${N(c.gagnant)} gagne !</h2><p>${signe(c.t[c.gagnant])} points en ${c.g.rounds.length} manche${s(c.g.rounds.length)}</p><button class="gros" data-a="nouvelle">Nouvelle partie</button></section>` : '');
 export function bas(c) {
   const { g, ids } = c, ed = g.edit !== null;
   const manque = c.manque;

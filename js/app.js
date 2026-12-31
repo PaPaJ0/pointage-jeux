@@ -3,10 +3,11 @@ import { $, esc, N, signe, s } from './commun.js';
 import { totaux, fin } from './regles.js';
 import flip7 from './jeux/flip7.js';
 import skyjo from './jeux/skyjo.js';
+import paquets from './jeux/paquets.js';
 import libre from './jeux/libre.js';
 // Pour ajouter un jeu : un fichier dans js/jeux, un style dans css, puis une ligne ici
-const JEUX = [flip7, skyjo, libre];
-const app = $('app'), dm = $('main'), dj = $('dj');
+const JEUX = [flip7, skyjo, paquets, libre];
+const app = $('app'), dm = $('main'), dj = $('dj'), dr = $('dr');
 let J = null, sur = false, qui = null, d = null;
 
 function contexte(j) {
@@ -19,7 +20,7 @@ function accueil() {
   const autonome = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   return `<header><div><h1>On joue à quoi ?</h1><span>${S.joueurs.length ? S.joueurs.map(j => N(j.id)).join(', ') : 'Commence par entrer les joueurs'}</span></div><button class="b" data-a="joueurs">Joueurs</button></header><nav>${JEUX.map(j => {
     const c = contexte(j), n = c.g.rounds.length;
-    return `<a class="tuile ${j.id}" href="#${j.id}"><span class="dessin" aria-hidden="true">${{ flip7: '<i>5</i><i>9</i><i>13</i>', skyjo: '<i>−2</i><i>0</i><i>12</i>', libre: '<i>+</i><i>=</i><i>?</i>' }[j.id] || ''}</span><span><b>${c.titre}</b><small>${c.gagnant ? N(c.gagnant) + ' a gagné' : n ? `En cours, manche ${n + 1}` : j.sous}</small></span></a>`;
+    return `<a class="tuile ${j.id}" href="#${j.id}"><span class="dessin" aria-hidden="true">${{ flip7: '<i>5</i><i>9</i><i>13</i>', skyjo: '<i>−2</i><i>0</i><i>12</i>', paquets: '<i>A</i><i>10</i><i>K</i>', libre: '<i>+</i><i>=</i><i>?</i>' }[j.id] || ''}</span><span><b>${c.titre}</b><small>${c.gagnant ? N(c.gagnant) + ' a gagné' : n ? `En cours, manche ${n + 1}` : j.sous}</small></span></a>`;
   }).join('')}</nav>${autonome ? '' : `<p class="astuce">Pour l'avoir comme une app : menu Partager (iPhone) ou ⋮ (Android), puis « Ajouter à l'écran d'accueil ».</p>`}`;
 }
 function rendre() {
@@ -30,7 +31,7 @@ function rendre() {
   } else app.innerHTML = accueil();
   garder();
 }
-function aller() { J = JEUX.find(j => '#' + j.id === location.hash) || null; sur = false; for (const x of [dm, dj]) if (x.open) x.close(); rendre(); scrollTo(0, 0); veiller(); }
+function aller() { J = JEUX.find(j => '#' + j.id === location.hash) || null; sur = false; for (const x of [dm, dj, dr]) if (x.open) x.close(); rendre(); scrollTo(0, 0); veiller(); }
 // l'écran du téléphone reste allumé pendant une partie, si l'appareil le permet
 let veille = null;
 async function veiller() { try { if (J && !veille) { veille = await navigator.wakeLock.request('screen'); veille.onrelease = () => veille = null; } else if (!J && veille) await veille.release(); } catch (e) {} }
@@ -42,7 +43,7 @@ function entete() { $('mt').textContent = nom(qui); $('ms').textContent = signe(
 function feuille() { entete(); $('mc').innerHTML = J.feuille(d); }
 function ouvrir(i) {
   const h = jeu(J.id).cur.h[i]; qui = i; d = { c: [], m: [], v: null, saute: false, ...(h ? copie(h) : {}) };
-  $('mv').value = d.v ?? ''; $('msaute').hidden = !J.sauter; $('mpm').hidden = !J.negatif; feuille(); if (!dm.open) dm.showModal(); dm.scrollTop = 0;
+  $('mv').value = d.v ?? ''; $('msaute').hidden = !J.sauter; $('msaute').textContent = J.sauter || ''; $('mpm').hidden = !J.negatif; feuille(); if (!dm.open) dm.showModal(); dm.scrollTop = 0;
 }
 function valider() {
   const g = jeu(J.id), ids = actifs(g); g.cur.h[qui] = d; rendre();
@@ -64,7 +65,7 @@ function listeJoueurs() {
   $('jl').innerHTML = S.joueurs.map((j, i) => `<div class="pr" data-i="${j.id}"><input id="n${j.id}" maxlength="16" autocomplete="off" aria-label="Nom du joueur ${i + 1}" placeholder="Joueur ${i + 1}" value="${esc(j.n)}"><button data-p="-1" aria-label="Monter" ${i ? '' : 'disabled'}>↑</button><button data-p="1" aria-label="Descendre" ${i < L - 1 ? '' : 'disabled'}>↓</button>${g ? `<button class="x" data-p="off" aria-pressed="${!g.off[j.id]}">${g.off[j.id] ? 'Absent' : 'Joue'}</button>` : '<button class="x" data-p="x">Retirer</button>'}</div>`).join('');
 }
 const ajout = () => { const i = ajouter(J?.id); listeJoueurs(); rendre(); $('n' + i).focus(); };
-$('ja').onclick = ajout; $('jok').onclick = () => dj.close();
+$('rok').onclick = () => dr.close(); $('ja').onclick = ajout; $('jok').onclick = () => dj.close();
 $('jl').oninput = e => { S.joueurs.find(j => j.id === e.target.closest('.pr').dataset.i).n = e.target.value; rendre(); };
 $('jl').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -80,6 +81,7 @@ const finCorrection = g => { g.cur = g.stash || vide(); g.stash = null; g.edit =
 const A = {
   accueil() { location.hash = ''; },
   joueurs() { listeJoueurs(); dj.showModal(); if (!S.joueurs.length) ajout(); },
+  regles() { $('rt').textContent = 'Règles : ' + J.titre; $('rc').innerHTML = J.regles; dr.showModal(); dr.scrollTop = 0; $('rok').focus({ preventScroll: true }); },
   main: (g, b) => ouvrir(b.dataset.i),
   ferme(g, b) { g.cur.ferme = g.cur.ferme === b.dataset.i ? null : b.dataset.i; rendre(); },
   terminer(g) {

@@ -1,6 +1,6 @@
 # Pointage de jeux
 
-Compteur de points pour les soirées de jeux : Flip 7 (With a Vengeance), Skyjo et un jeu libre. Les noms et les parties restent sur l'appareil.
+Compteur de points pour les soirées de jeux : Flip 7 (With a Vengeance), Skyjo, 6 paquets et un jeu libre. Les noms et les parties restent sur l'appareil.
 
 - `js/regles.js` : calcul des points, sans affichage
 - `js/jeux/` : un fichier par jeu
