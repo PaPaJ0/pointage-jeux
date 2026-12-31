@@ -6,3 +6,4 @@
 [data-ecran=flip7] .p i{position:absolute;left:0;bottom:0;height:7px;background:var(--c);transition:width .3s}
 [data-ecran=flip7] .g button[aria-pressed=true]{background:var(--fond);color:#fff}
 [data-ecran=flip7] .mods{grid-template-columns:repeat(6,minmax(0,1fr))}[data-ecran=flip7] .mods button{border:2px solid #d99a00;background:#fff6d6}[data-ecran=flip7] .mods button[aria-pressed=true]{background:var(--accent);color:var(--encre)}
+[data-ecran=flip7] .mods button:last-child{font-family:Nunito,sans-serif;font-weight:800;font-size:22px}
