@@ -20,7 +20,7 @@ export default {
   toucher(d, b) { if (b.dataset.o) d.c.splice(d.c.indexOf(+b.dataset.o), 1); else d.c.push(+b.dataset.n); },
   regles: `<h3>But du jeu</h3><p>Être le premier à vider sa main et ses cartes sur la table, et avoir le moins de points à la fin de la partie.</p>
 <h3>Mise en place</h3><ul><li>On joue avec des cartes ordinaires, sans joker.</li><li>Chaque joueur reçoit 13 cartes en main.</li><li>Chacun a aussi 4 paquets de 2 cartes devant lui : une carte cachée, et une carte visible par-dessus.</li></ul>
-<h3>À ton tour</h3><ul><li>Joue une carte égale ou plus basse que celle du dessus de la pile.</li><li>Le 10 est frimé : il se joue sur n'importe quelle carte.</li><li>Quand il y a 4 cartes pareilles, on retourne la pile.</li></ul>
+<h3>À ton tour</h3><ul><li>Joue une carte égale ou plus basse que celle du dessus de la pile.</li><li>Le 10 est frimé : il se joue sur n'importe quelle carte.</li><li>Si tu ne peux pas jouer, tu ramasses toute la pile.</li><li>Quand il y a 4 cartes pareilles, on retourne la pile.</li></ul>
 <h3>Fin de la manche</h3><p>Dès qu'un joueur a vidé sa main et sa table, la manche arrête. Il fait 0 point, et les autres comptent les cartes qui leur restent.</p>
 <h3>Points</h3><ul><li>As : 1 point</li><li>2 à 9 : leur valeur</li><li>Valet, dame, roi : 10 points</li><li>10 frimé : 20 points</li></ul>
 <h3>Fin de la partie</h3><p>Quand un joueur atteint 200 points, la partie arrête. Celui qui a le moins de points gagne.</p>`,
